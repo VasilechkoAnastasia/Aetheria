@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHERIA — Мистичний Езотеричний Портал: Таро, Натальні Карти, Місяць & ШІ-Астролог</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Cinzel Decorative & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#05050D',
+                        space: '#0B0D1B',
+                        indigoDark: '#121530',
+                        gold: {
+                            light: '#FCE8A6',
+                            DEFAULT: '#D4AF37',
+                            dark: '#9A7B1C'
+                        },
+                        mysticPurple: '#2A1B4E',
+                        etherealBlue: '#3B82F6'
+                    },
+                    fontFamily: {
+                        cinzel: ['"Cinzel Decorative"', 'serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 25px rgba(212, 175, 55, 0.3)',
+                        'purple-glow': '0 0 30px rgba(139, 92, 246, 0.25)',
+                        'moon-glow': '0 0 40px rgba(224, 231, 255, 0.45)'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #05050D;
+            color: #E2E8F0;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(18, 21, 48, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .glass-card {
+            background: rgba(11, 13, 27, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(212, 175, 55, 0.5);
+            box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.25);
+            transform: translateY(-4px);
+        }
+
+        /* 3D Card Flip */
+        .tarot-card-container {
+            perspective: 1000px;
+        }
+        
+        .tarot-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .tarot-card-container.flipped .tarot-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .tarot-card-front, .tarot-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+
+        .tarot-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #05050D;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E2342;
+            border-radius: 4px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFF5C0 0%, #D4AF37 50%, #AA771C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes rotateSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .rotate-slow {
+            animation: rotateSlow 80s linear infinite;
+        }
+
+        .rotate-slow-reverse {
+            animation: rotateSlow 100s linear infinite reverse;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold selection:text-void">
+
+    <!-- Background Stars Canvas -->
+    <canvas id="starfield" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Navigation Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 glass-panel border-b border-gold/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center space-x-3 group">
+                <div class="w-10 h-10 rounded-full border border-gold/40 flex items-center justify-center bg-indigoDark/80 group-hover:border-gold transition-colors">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-gold animate-pulse"></i>
+                </div>
+                <span class="font-cinzel text-xl sm:text-2xl font-bold tracking-widest gold-gradient-text">AETHERIA</span>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden lg:flex items-center space-x-7 text-sm font-medium">
+                <a href="#hero" class="hover:text-gold transition-colors flex items-center gap-1.5"><i data-lucide="compass" class="w-4 h-4 text-gold/70"></i> Головна</a>
+                <a href="#tarot" class="hover:text-gold transition-colors flex items-center gap-1.5"><i data-lucide="layers" class="w-4 h-4 text-gold/70"></i> Таро</a>
+                <a href="#natal" class="hover:text-gold transition-colors flex items-center gap-1.5"><i data-lucide="circle-dot" class="w-4 h-4 text-gold/70"></i> Натальна Карта</a>
+                <a href="#lunar" class="hover:text-gold transition-colors flex items-center gap-1.5"><i data-lucide="moon" class="w-4 h-4 text-gold/70"></i> Місячний Календар</a>
+                <a href="#horoscope" class="hover:text-gold transition-colors flex items-center gap-1.5"><i data-lucide="sun" class="w-4 h-4 text-gold/70"></i> Гороскоп</a>
+                <a href="#journal" class="hover:text-gold transition-colors flex items-center gap-1.5"><i data-lucide="book-open" class="w-4 h-4 text-gold/70"></i> Щоденник</a>
+            </nav>
+
+            <div class="hidden md:flex items-center space-x-3">
+                <button onclick="openAiChatModal()" class="px-4 py-2 rounded-full bg-purple-600/30 border border-purple-400/50 text-purple-200 hover:bg-purple-600/50 transition-all text-xs font-semibold flex items-center gap-2 shadow-purple-glow">
+                    <i data-lucide="bot" class="w-4 h-4 text-purple-300"></i> ШІ-Астролог
+                </button>
+                <button onclick="scrollToSection('tarot')" class="px-5 py-2.5 rounded-full border border-gold/50 text-gold hover:bg-gold hover:text-void transition-all duration-300 font-medium text-xs sm:text-sm flex items-center gap-2 shadow-gold-glow">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Розклад
+                </button>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-300 hover:text-gold focus:outline-none">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobileMenu" class="hidden lg:hidden glass-panel border-b border-gold/20 px-4 pt-2 pb-6 space-y-3">
+            <a href="#hero" class="block py-2 text-slate-200 hover:text-gold border-b border-white/5">Головна</a>
+            <a href="#tarot" class="block py-2 text-slate-200 hover:text-gold border-b border-white/5">Ворожіння Таро</a>
+            <a href="#natal" class="block py-2 text-slate-200 hover:text-gold border-b border-white/5">Натальна Карта</a>
+            <a href="#lunar" class="block py-2 text-slate-200 hover:text-gold border-b border-white/5">Місячний Календар</a>
+            <a href="#horoscope" class="block py-2 text-slate-200 hover:text-gold border-b border-white/5">Гороскоп & Оракул</a>
+            <a href="#journal" class="block py-2 text-slate-200 hover:text-gold border-b border-white/5">Особистий Щоденник</a>
+            <button onclick="openAiChatModal()" class="w-full mt-2 py-2.5 rounded-xl bg-purple-600/40 border border-purple-400/50 text-purple-200 font-semibold text-xs flex items-center justify-center gap-2">
+                <i data-lucide="bot" class="w-4 h-4"></i> Консультація з ШІ-Астрологом
+            </button>
+        </div>
+    </header>
+
+    <main class="relative z-10 pt-20">
+
+        <!-- HERO SECTION -->
+        <section id="hero" class="relative min-h-[90vh] flex items-center justify-center px-4 overflow-hidden py-16">
+            <div class="absolute w-[600px] h-[600px] md:w-[800px] md:h-[800px] rounded-full border border-gold/10 rotate-slow pointer-events-none flex items-center justify-center">
+                <div class="w-[450px] h-[450px] md:w-[600px] md:h-[600px] rounded-full border border-dashed border-purple-500/20 rotate-slow-reverse"></div>
+            </div>
+
+            <div class="max-w-4xl mx-auto text-center relative z-10">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel border-gold/30 mb-8 text-xs sm:text-sm text-gold">
+                    <i data-lucide="stars" class="w-4 h-4"></i>
+                    <span>Портал Вищих Астрологічних Одкровень</span>
+                </div>
+
+                <h1 class="font-cinzel text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-tight">
+                    Відкрийте Таємниці <br>
+                    <span class="gold-gradient-text">Вашої Долі</span>
+                </h1>
+
+                <p class="font-serif text-lg sm:text-2xl text-slate-300 font-light mb-10 max-w-2xl mx-auto leading-relaxed">
+                    Мудрість стародавнього Таро, персональна астрологія, магія місячних циклів та ШІ-Оракул в одному гармонійному просторі.
+                </p>
+
+                <!-- Quick Access Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-4xl mx-auto pt-4">
+                    <button onclick="scrollToSection('tarot')" class="glass-card p-4 rounded-2xl flex flex-col items-center group text-center">
+                        <div class="w-10 h-10 rounded-xl bg-gold/10 border border-gold/30 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i data-lucide="layers" class="w-5 h-5 text-gold"></i>
+                        </div>
+                        <span class="font-semibold text-xs text-slate-100">Карти Таро</span>
+                        <span class="text-[10px] text-slate-400 mt-1">Розклади & Доля</span>
+                    </button>
+
+                    <button onclick="scrollToSection('natal')" class="glass-card p-4 rounded-2xl flex flex-col items-center group text-center">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i data-lucide="compass" class="w-5 h-5 text-purple-400"></i>
+                        </div>
+                        <span class="font-semibold text-xs text-slate-100">Натальна Карта</span>
+                        <span class="text-[10px] text-slate-400 mt-1">Розрахунок планет</span>
+                    </button>
+
+                    <button onclick="scrollToSection('lunar')" class="glass-card p-4 rounded-2xl flex flex-col items-center group text-center">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i data-lucide="moon" class="w-5 h-5 text-blue-300"></i>
+                        </div>
+                        <span class="font-semibold text-xs text-slate-100">Місячний День</span>
+                        <span class="text-[10px] text-slate-400 mt-1">Фази & Енергія</span>
+                    </button>
+
+                    <button onclick="scrollToSection('horoscope')" class="glass-card p-4 rounded-2xl flex flex-col items-center group text-center">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i data-lucide="sun" class="w-5 h-5 text-amber-400"></i>
+                        </div>
+                        <span class="font-semibold text-xs text-slate-100">Гороскоп</span>
+                        <span class="text-[10px] text-slate-400 mt-1">Прогноз Знаків</span>
+                    </button>
+
+                    <button onclick="scrollToSection('journal')" class="glass-card p-4 rounded-2xl flex flex-col items-center group text-center col-span-2 md:col-span-1">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                            <i data-lucide="book-open" class="w-5 h-5 text-emerald-400"></i>
+                        </div>
+                        <span class="font-semibold text-xs text-slate-100">Замітки</span>
+                        <span class="text-[10px] text-slate-400 mt-1">Щоденник Снів</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAROT SECTION -->
+        <section id="tarot" class="py-20 px-4 max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="text-gold uppercase tracking-widest text-xs font-semibold">Інтерактивний Оракул</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl font-bold mt-2 mb-4">Ворожіння на Картах Таро</h2>
+                <p class="text-slate-300 max-w-xl mx-auto font-serif text-base">
+                    Сфокусуйтеся на своєму питанні. Оберіть 3 карти для розкладу «Минуле, Теперішнє, Майбутнє» або дізнайтеся карту дня.
+                </p>
+            </div>
+
+            <!-- Mode Selector Tabs -->
+            <div class="flex justify-center gap-4 mb-10">
+                <button id="btnTarot3" onclick="setTarotMode(3)" class="px-6 py-2.5 rounded-full border border-gold bg-gold/10 text-gold font-medium text-sm transition-all shadow-gold-glow">
+                    3 Карти (Доля)
+                </button>
+                <button id="btnTarot1" onclick="setTarotMode(1)" class="px-6 py-2.5 rounded-full border border-white/10 bg-space text-slate-300 hover:border-gold/50 font-medium text-sm transition-all">
+                    Карта Дня
+                </button>
+            </div>
+
+            <!-- Interactive Deck Cards Container -->
+            <div id="tarotCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-12">
+                <!-- Dynamically Generated Tarot Slots -->
+            </div>
+
+            <div class="text-center">
+                <button id="resetTarotBtn" onclick="resetTarotDeck()" class="px-8 py-3 rounded-full bg-gradient-to-r from-gold/80 to-gold-dark text-void font-bold hover:brightness-110 transition-all shadow-gold-glow flex items-center gap-2 mx-auto">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    Перемішати Колоду та Почати Знову
+                </button>
+            </div>
+        </section>
+
+        <!-- NATAL CHART SECTION -->
+        <section id="natal" class="py-20 px-4 bg-space/60 relative border-t border-b border-gold/10">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-purple-400 uppercase tracking-widest text-xs font-semibold">Персональний Гороскоп</span>
+                    <h2 class="font-cinzel text-3xl sm:text-5xl font-bold mt-2 mb-4">Трактування Натальної Карти</h2>
+                    <p class="text-slate-300 max-w-xl mx-auto font-serif text-base">
+                        Введіть дані вашого народження для точного розрахунку космічного паспорта та положення планет у будинках.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Form Input -->
+                    <div class="lg:col-span-5 glass-panel p-6 sm:p-8 rounded-3xl border border-purple-500/20">
+                        <h3 class="font-cinzel text-xl font-bold text-gold mb-6 flex items-center gap-2">
+                            <i data-lucide="user-check" class="w-5 h-5"></i> Дані Народження
+                        </h3>
+                        <form id="natalForm" onsubmit="calculateNatalChart(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Ваше Ім'я</label>
+                                <input type="text" id="natalName" required placeholder="Софія" class="w-full bg-void/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-gold transition-colors">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Дата Народження</label>
+                                    <input type="date" id="natalDate" required class="w-full bg-void/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-gold transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Час Народження</label>
+                                    <input type="time" id="natalTime" required class="w-full bg-void/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-gold transition-colors">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Місто Народження</label>
+                                <input type="text" id="natalCity" required placeholder="Київ, Одеса, Львів..." class="w-full bg-void/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-gold transition-colors">
+                            </div>
+
+                            <button type="submit" class="w-full mt-4 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold hover:opacity-90 transition-opacity shadow-purple-glow flex items-center justify-center gap-2">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                                Розрахувати Натальну Карту
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Chart Display & Interpretation -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="glass-panel p-6 rounded-3xl flex flex-col items-center justify-center min-h-[360px] relative overflow-hidden">
+                            <h4 class="font-cinzel text-lg text-slate-300 mb-4 text-center" id="natalChartTitle">Інтерактивне Колесо Сузір'їв</h4>
+                            <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+                                <canvas id="natalCanvas" width="320" height="320" class="max-w-full h-auto"></canvas>
+                            </div>
+                        </div>
+
+                        <div id="natalResults" class="space-y-4 hidden">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LUNAR CALENDAR SECTION -->
+        <section id="lunar" class="py-20 px-4 max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="text-blue-400 uppercase tracking-widest text-xs font-semibold">Ритми Космосу</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl font-bold mt-2 mb-4">Місячний Календар</h2>
+                <p class="text-slate-300 max-w-xl mx-auto font-serif text-base">
+                    Слідкуйте за фазами Місяця та плануйте справи у гармонії з місячною енергетикою.
+                </p>
+            </div>
+
+            <!-- Date Switcher -->
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <button onclick="changeLunarDate(-1)" class="p-3 rounded-full glass-card hover:border-gold/50 text-slate-300 hover:text-gold">
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <div class="glass-panel px-6 py-2 rounded-2xl text-center">
+                    <span id="lunarCurrentDateText" class="font-semibold text-gold text-base sm:text-lg">Сьогодні</span>
+                </div>
+                <button onclick="changeLunarDate(1)" class="p-3 rounded-full glass-card hover:border-gold/50 text-slate-300 hover:text-gold">
+                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Main Lunar Info Display -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center max-w-5xl mx-auto">
+                <div class="md:col-span-5 glass-panel p-8 rounded-3xl flex flex-col items-center text-center shadow-moon-glow border-blue-500/20">
+                    <div id="moonGraphic" class="w-40 h-40 rounded-full bg-slate-900 border-2 border-slate-700 relative overflow-hidden mb-6 flex items-center justify-center shadow-2xl">
+                        <div id="moonShadow" class="absolute inset-0 rounded-full bg-slate-950/85 transition-all duration-500"></div>
+                        <div class="w-full h-full rounded-full bg-gradient-to-br from-slate-100 to-slate-300 opacity-90"></div>
+                    </div>
+                    <h3 id="lunarPhaseName" class="font-cinzel text-2xl font-bold text-slate-100 mb-1">Зростаючий Місяць</h3>
+                    <p id="lunarDayNum" class="text-gold text-sm font-medium">12-й Місячний День</p>
+                    <div class="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-300 text-xs border border-blue-500/30">
+                        <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                        <span id="lunarZodiacSign">У знаку Тельця</span>
+                    </div>
+                </div>
+
+                <div class="md:col-span-7 space-y-4">
+                    <div class="glass-card p-5 rounded-2xl">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-semibold text-slate-100">Сприятливі Дії</h4>
+                        </div>
+                        <p id="lunarGoodFor" class="text-sm text-slate-300 leading-relaxed pl-10">
+                            Укладання угод, старт творчих проєктів, відвідування стиліста, медитації на достаток.
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 rounded-lg bg-rose-500/10 text-rose-400">
+                                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-semibold text-slate-100">Чого Варто Уникати</h4>
+                        </div>
+                        <p id="lunarBadFor" class="text-sm text-slate-300 leading-relaxed pl-10">
+                            Суперечки з керівництвом, занадто ризиковані фінансові вкладення, позичання грошей після заходу сонця.
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-2xl">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="p-2 rounded-lg bg-purple-500/10 text-purple-300">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-semibold text-slate-100">Краса та Здоров'я</h4>
+                        </div>
+                        <p id="lunarBeautyAdvice" class="text-sm text-slate-300 leading-relaxed pl-10">
+                            Ідеальний час для живильних масок та оздоровчих процедур. Організму потрібно більше чистої води.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOROSCOPE & ORACLE SECTION -->
+        <section id="horoscope" class="py-20 px-4 bg-space/60 border-t border-gold/10">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12">
+                    <span class="text-amber-400 uppercase tracking-widest text-xs font-semibold">Астрологічний Прогноз</span>
+                    <h2 class="font-cinzel text-3xl sm:text-5xl font-bold mt-2 mb-4">Гороскоп Знаків & Оракул</h2>
+                    <p class="text-slate-300 max-w-xl mx-auto font-serif text-base">
+                        Оберіть ваш знак зодіаку для отримання щоденного передбачення або зверніться до Колеса Долі.
+                    </p>
+                </div>
+
+                <!-- Zodiac Sign Selectors -->
+                <div id="zodiacGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 mb-10 max-w-4xl mx-auto">
+                    <!-- Populated JS Zodiac Buttons -->
+                </div>
+
+                <!-- Zodiac Horoscope Result Card -->
+                <div id="horoscopeCard" class="max-w-3xl mx-auto glass-panel p-8 rounded-3xl border border-gold/30 mb-16 shadow-gold-glow">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+                        <div class="flex items-center gap-4">
+                            <span id="horoscopeSymbol" class="text-4xl text-gold">♈</span>
+                            <div>
+                                <h3 id="horoscopeName" class="font-cinzel text-2xl font-bold text-slate-100">Овен</h3>
+                                <p id="horoscopeDates" class="text-xs text-slate-400">21 березня — 19 квітня</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-gold/10 text-gold text-xs border border-gold/30">Прогноз на Сьогодні</span>
+                    </div>
+
+                    <p id="horoscopeText" class="text-slate-200 leading-relaxed font-serif text-base sm:text-lg mb-6">
+                        Завантаження передбачення...
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-4 border-t border-white/10 pt-4 text-center">
+                        <div>
+                            <span class="block text-xs text-slate-400">Щасливе Число</span>
+                            <span id="horoscopeLuckyNumber" class="text-lg font-bold text-gold">7</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400">Сумісність</span>
+                            <span id="horoscopeMatch" class="text-lg font-bold text-purple-400">Лев</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400">Колір Дня</span>
+                            <span id="horoscopeColor" class="text-lg font-bold text-blue-400">Янтарний</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Oracle Wheel Widget -->
+                <div class="max-w-xl mx-auto glass-panel p-8 rounded-3xl text-center border border-purple-500/30">
+                    <h3 class="font-cinzel text-2xl font-bold text-gold mb-2">Колесо Фортуны</h3>
+                    <p class="text-xs text-slate-300 mb-6">Поставте подумки питання "Так/Ні" та обертайте колесо мудрості</p>
+
+                    <div class="relative w-56 h-56 mx-auto mb-6 flex items-center justify-center">
+                        <div id="oracleWheel" class="w-full h-full rounded-full border-4 border-gold/40 bg-gradient-to-tr from-indigo-950 via-purple-900 to-slate-900 flex items-center justify-center transition-all duration-[4000ms] ease-out shadow-purple-glow">
+                            <div class="w-3/4 h-3/4 rounded-full border border-dashed border-gold/30 flex items-center justify-center">
+                                <i data-lucide="sparkles" class="w-10 h-10 text-gold/60"></i>
+                            </div>
+                        </div>
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 text-gold text-2xl z-20">▼</div>
+                    </div>
+
+                    <button id="spinWheelBtn" onclick="spinOracleWheel()" class="px-8 py-3 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold hover:brightness-110 transition-all shadow-purple-glow">
+                        Випробувати Фортуну
+                    </button>
+
+                    <div id="oracleResult" class="mt-6 font-serif text-lg text-gold font-bold min-h-[28px]">
+                        <!-- Wheel result -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ESOTERIC JOURNAL / NOTES SECTION -->
+        <section id="journal" class="py-20 px-4 max-w-7xl mx-auto border-t border-gold/10">
+            <div class="text-center mb-12">
+                <span class="text-emerald-400 uppercase tracking-widest text-xs font-semibold">Особистий Щоденник</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl font-bold mt-2 mb-4">Езотеричні Замітки & Сни</h2>
+                <p class="text-slate-300 max-w-xl mx-auto font-serif text-base">
+                    Записуйте ваші розклади Таро, сни, інсайти та інтуїтивні підказки. Записи надійно зберігаються у вашому браузері.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start max-w-6xl mx-auto">
+                <!-- Note Input Panel -->
+                <div class="lg:col-span-5 glass-panel p-6 rounded-3xl border border-emerald-500/20">
+                    <h3 class="font-cinzel text-xl font-bold text-emerald-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="pen-tool" class="w-5 h-5"></i> Новий Запис
+                    </h3>
+                    <form onsubmit="saveNote(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Заголовок</label>
+                            <input type="text" id="noteTitle" required placeholder="Наприклад: Сон про золотого птаха" class="w-full bg-void/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-emerald-400 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Категорія</label>
+                            <select id="noteCategory" class="w-full bg-void/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-emerald-400 transition-colors">
+                                <option value="Таро">🎴 Розклад Таро</option>
+                                <option value="Сон">🌙 Тлумачення Сну</option>
+                                <option value="Астрологія">✨ Астро-Інсайт</option>
+                                <option value="Медитація">🧘 Медитація & Думки</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 uppercase tracking-wider mb-2">Текст Записи</label>
+                            <textarea id="noteContent" rows="4" required placeholder="Опишіть ваші відчуття, символи чи розклад..." class="w-full bg-void/80 border border-white/10 rounded-xl px-4 py-3 text-slate-100 focus:outline-none focus:border-emerald-400 transition-colors"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold hover:opacity-90 transition-opacity shadow-lg flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                            Зберегти Запис
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Saved Notes List -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-cinzel text-xl font-bold text-slate-200">Мої Записи</h3>
+                        <span id="notesCount" class="text-xs text-slate-400">0 записів</span>
+                    </div>
+
+                    <div id="notesContainer" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                        <!-- Dynamic Notes -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- AI ASSISTANT MODAL CHAT -->
+    <div id="aiChatModal" class="fixed inset-0 bg-void/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="glass-panel w-full max-w-2xl rounded-3xl border border-purple-500/40 shadow-purple-glow overflow-hidden flex flex-col h-[600px] max-h-[90vh]">
+            <!-- Header -->
+            <div class="p-4 sm:p-6 border-b border-white/10 flex items-center justify-between bg-indigoDark/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-purple-500/20 border border-purple-400 flex items-center justify-center">
+                        <i data-lucide="bot" class="w-6 h-6 text-purple-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-cinzel text-lg font-bold text-slate-100">ШІ-Астролог & Таролог</h3>
+                        <span class="text-xs text-emerald-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Онлайн • Готовий допомогти</span>
+                    </div>
+                </div>
+                <button onclick="closeAiChatModal()" class="p-2 rounded-lg text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="aiMessagesContainer" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-void/50">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-400/50 flex items-center justify-center flex-shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-purple-300"></i>
+                    </div>
+                    <div class="glass-card p-4 rounded-2xl max-w-[80%] text-sm text-slate-200 border-purple-500/20">
+                        Вітаю у зоряному просторі AETHERIA! Я ваш містичний ШІ-консультант. Поставте мне питання про ваш розклад Таро, значення сну або астрологічну сумісність.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suggestion Chips -->
+            <div class="px-4 py-2 border-t border-white/5 bg-space/60 flex items-center gap-2 overflow-x-auto text-xs whitespace-nowrap">
+                <button onclick="sendQuickPrompt('Що готують для мене зірки сьогодні?')" class="px-3 py-1.5 rounded-full glass-card hover:border-purple-400 text-purple-200">
+                    ✨ Що готують зірки?
+                </button>
+                <button onclick="sendQuickPrompt('Як розшифрувати сон про полин та воду?')" class="px-3 py-1.5 rounded-full glass-card hover:border-purple-400 text-purple-200">
+                    🌙 Розшифруй сон
+                </button>
+                <button onclick="sendQuickPrompt('Сумісність Лева та Скорпіона')" class="px-3 py-1.5 rounded-full glass-card hover:border-purple-400 text-purple-200">
+                    💘 Сумісність знаків
+                </button>
+            </div>
+
+            <!-- Input Bar -->
+            <form onsubmit="sendAiMessage(event)" class="p-4 border-t border-white/10 bg-indigoDark/80 flex items-center gap-3">
+                <input type="text" id="aiUserInput" placeholder="Задайте ваше містичне запитання..." required class="flex-1 bg-void/80 border border-white/10 rounded-xl px-4 py-3 text-sm text-slate-100 focus:outline-none focus:border-purple-400">
+                <button type="submit" class="px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition-all flex items-center gap-2 shadow-purple-glow">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-void border-t border-white/10 py-12 px-4 relative z-10 text-slate-400 text-sm">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            <div class="space-y-4">
+                <div class="flex items-center space-x-3">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-gold"></i>
+                    <span class="font-cinzel text-xl font-bold gold-gradient-text">AETHERIA</span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Ваш особистий провідник у світі езотеричних знань, астрології, тарології та гармонії з космосом.
+                </p>
+            </div>
+            <div>
+                <h4 class="font-cinzel text-slate-200 font-semibold mb-3">Розділи</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="#tarot" class="hover:text-gold transition-colors">Розклади Таро</a></li>
+                    <li><a href="#natal" class="hover:text-gold transition-colors">Натальні Карти</a></li>
+                    <li><a href="#lunar" class="hover:text-gold transition-colors">Фази Місяця</a></li>
+                    <li><a href="#horoscope" class="hover:text-gold transition-colors">Гороскоп на Сьогодні</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-cinzel text-slate-200 font-semibold mb-3">Езотерика</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><a href="#journal" class="hover:text-gold transition-colors">Особистий Щоденник</a></li>
+                    <li><button onclick="openAiChatModal()" class="hover:text-gold transition-colors">ШІ-Астролог</button></li>
+                    <li><a href="#horoscope" class="hover:text-gold transition-colors">Колесо Фортуни</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-cinzel text-slate-200 font-semibold mb-3">Мудрість Дня</h4>
+                <p class="text-xs italic text-slate-400">
+                    «Зорі керують дурнями, а мудрець керує своїми зорями.»
+                </p>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto border-t border-white/5 pt-6 text-center text-xs text-slate-500">
+            © 2026 AETHERIA Esoteric Portal. Всі права захищені. Усі передбачення призначені для пізнавальних та розважальних цілей.
+        </div>
+    </footer>
+
+    <script>
+        /* ==================== DATA STRUCTURES (UKRAINIAN) ==================== */
+        
+        const TAROT_DECK = [
+            { id: 1, name: "0. Дурень (The Fool)", icon: "compass", keywords: "Нові починання, спонтанність, чистий аркуш", text: "Сміливо крокуйте в невідоме. Всесвіт береже вас. Час довіритися інтуїції та почати новий шлях із легким серцем." },
+            { id: 2, name: "I. Маг (The Magician)", icon: "wand-2", keywords: "Майстерність, воля, втілення", text: "У вас є абсолютно всі ресурси для досягнення мети. Проявіть намір та втіліть мрії у реальність." },
+            { id: 3, name: "II. Верховна Жриця (The High Priestess)", icon: "moon", keywords: "Інтуїція, таємні знання, сни", text: "Слухайте внутрішній голос. Відповідь криється не у зовнішньому світі, а в тиші вашої підсвідомості." },
+            { id: 4, name: "III. Императриця (The Empress)", icon: "flower-2", keywords: "Остаток, гармонія, процвітання", text: "Період розквіту, родючості та емоційного комфорту. Ваші проєкти принесуть багаті плоди." },
+            { id: 5, name: "IV. Император (The Emperor)", icon: "shield-alert", keywords: "Структура, стабільність, авторитет", text: "Час навести лад, встановити дисципліну та взяти відповідальність за справи у власні руки." },
+            { id: 6, name: "VI. Закохані (The Lovers)", icon: "heart", keywords: "Вибір, гармонія, союз", text: "Важливий вибір серця. Гармонія у стосунках та необхідність бути щирим із самим собою." },
+            { id: 7, name: "X. Колесо Фортуни (Wheel of Fortune)", icon: "rotate-cw", keywords: "Доля, зміни, удача", text: "Життєвий цикл робить поворот на краще. Будьте готові прийняти несподівані удачні шанси." },
+            { id: 8, name: "XVII. Зірка (The Star)", icon: "sparkles", keywords: "Надія, натхнення, зцілення", text: "Світло в кінці тунелю. Ваші мрії отримують підтримку вищих сил. Зберігайте віру." },
+            { id: 9, name: "XIX. Сонце (The Sun)", icon: "sun", keywords: "Успіх, радість, ясність", text: "Повна перемога та тріумф. На вас чекають ясність, висока енергія та щире щастя." }
+        ];
+
+        const ZODIAC_SIGNS = [
+            { id: "aries", name: "Овен", symbol: "♈", dates: "21 бер - 19 кві", match: "Лев", lucky: "7", color: "Багряний", text: "Сьогодні ваша енергія на піку. Спрямуйте імпульс на рішення давно відкладених завдань." },
+            { id: "taurus", name: "Телець", symbol: "♉", dates: "20 кві - 20 трав", match: "Діва", lucky: "6", color: "Смарагдовий", text: "Фінансова стабільність та затишок сьогодні у пріоритеті. Чудовий день для заземлення." },
+            { id: "gemini", name: "Близнюки", symbol: "♊", dates: "21 трав - 20 черв", match: "Терези", lucky: "5", color: "Жовтий", text: "Інформація тече до вас рікою. Важлива новина змінить ваші плани на найближчі дні." },
+            { id: "cancer", name: "Рак", symbol: "♋", dates: "21 черв - 22 лип", match: "Скорпіон", lucky: "2", color: "Срібний", text: "Довіртеся почуттям. Близькі люди потребують вашого тепла та турботи." },
+            { id: "leo", name: "Лев", symbol: "♌", dates: "23 лип - 22 серп", match: "Овен", lucky: "1", color: "Золотий", text: "Час сяяти на сцені життя. Ваші таланти помічені та оцінені належним чином." },
+            { id: "virgo", name: "Діва", symbol: "♍", dates: "23 серп - 22 вер", match: "Козоріг", lucky: "4", color: "Оливковий", text: "Увага до деталей дозволить уникнути дрібних помилок. Увечері подаруйте собі відпочинок." },
+            { id: "libra", name: "Терези", symbol: "♎", dates: "23 вер - 22 жовт", match: "Близнюки", lucky: "8", color: "Рожевий", text: "Шукайте баланс у всьому. Приємна зустріч принесе гармонію у душевний стан." },
+            { id: "scorpio", name: "Скорпіон", symbol: "♏", dates: "23 жовт - 21 лист", match: "Рак", lucky: "9", color: "Пурпуровий", text: "Ваша інтуїція загострена як ніколи. Ви легко розгадаєте будь-який прихований задум." },
+            { id: "sagittarius", name: "Стрілець", symbol: "♐", dates: "22 лист - 21 груд", match: "Водолій", lucky: "3", color: "Синій", text: "Жага пригод веде вас уперед. Вдалий момент для планування подорожей." },
+            { id: "capricorn", name: "Козоріг", symbol: "♑", dates: "22 груд - 19 січ", match: "Телець", lucky: "10", color: "Графітовий", text: "Наполегливість принесе відчутний результат. Ви стаєте ближче до своєї головної мети." },
+            { id: "aquarius", name: "Водолій", symbol: "♒", dates: "20 січ - 18 лют", match: "Стрілець", lucky: "11", color: "Бірюзовий", text: "Осяяння завітає до вас у найнесподіваніший момент. Не бійтеся нестандартних ідей." },
+            { id: "pisces", name: "Риби", symbol: "♓", dates: "19 лют - 20 берез", match: "Скорпіон", lucky: "12", color: "Морська хвиля", text: "Творче натхнення наповнює день. Сни та знаки вкажуть правильний орієнтир." }
+        ];
+
+        const LUNAR_PRESETS = [
+            { phase: "Новий Місяць", shadowPct: "95%", dayNum: 1, zodiac: "у Знаку Овна", good: "Загадування бажань, планування дій на місяць, очищення простору.", bad: "Починати важкі фізичні навантаження, приймати поспішні рішення.", beauty: "Мінімалістичні доглядові процедури, розвантажувальний день." },
+            { phase: "Зростаючий Місяць", shadowPct: "45%", dayNum: 7, zodiac: "у Знаку Тельця", good: "Фінансові інвестиції, покупка нерухомості, зміцнення здоров'я.", bad: "Лінощі та пасивність, відмовляти у допомозі.", beauty: "Живильні маски для обличчя, стрижка для прискорення росту волосся." },
+            { phase: "Повний Місяць", shadowPct: "0%", dayNum: 15, zodiac: "у Знаку Лева", good: "Публічні виступи, презентації, романтичні побачення.", bad: "Конфлікти на емоціях, проведення складних операцій.", beauty: "Турбота про волосся, спа-процедури, яскравий образ." },
+            { phase: "Западаючий Місяць", shadowPct: "60%", dayNum: 22, zodiac: "у Знаку Скорпіона", good: "Завершення старих справ, прибирання, позбавлення від непотрібних зв'язків.", bad: "Старт нових масштабних проєктів, великі витрати.", beauty: "Глибокий пілінг, детокс-процедури, розслаблюючий масаж." }
+        ];
+
+        /* ==================== STATE MANAGEMENT ==================== */
+        let currentTarotMode = 3;
+        let drawnTarotCards = [];
+        let currentLunarIndex = 1;
+        let userNotes = JSON.parse(localStorage.getItem('aetheria_notes') || '[]');
+
+        /* ==================== INIT FUNCTION ==================== */
+        window.onload = function() {
+            initStarfield();
+            renderTarotSlots();
+            renderZodiacButtons();
+            selectZodiac('aries');
+            drawNatalWheel();
+            updateLunarUI();
+            renderNotes();
+            lucide.createIcons();
+
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.toggle('hidden');
+            });
+        };
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('mobileMenu').classList.add('hidden');
+        }
+
+        /* ==================== STARFIELD ==================== */
+        function initStarfield() {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            const stars = Array.from({ length: 150 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 1.5 + 0.5,
+                alpha: Math.random(),
+                speed: Math.random() * 0.01 + 0.005
+            }));
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                stars.forEach(star => {
+                    star.alpha += star.speed;
+                    if (star.alpha > 1 || star.alpha < 0) star.speed = -star.speed;
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(212, 175, 55, ${Math.abs(star.alpha) * 0.8})`;
+                    ctx.fill();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            window.onresize = () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            };
+        }
+
+        /* ==================== TAROT ==================== */
+        function setTarotMode(mode) {
+            currentTarotMode = mode;
+            document.getElementById('btnTarot3').className = mode === 3 
+                ? "px-6 py-2.5 rounded-full border border-gold bg-gold/10 text-gold font-medium text-sm transition-all shadow-gold-glow"
+                : "px-6 py-2.5 rounded-full border border-white/10 bg-space text-slate-300 hover:border-gold/50 font-medium text-sm transition-all";
+            document.getElementById('btnTarot1').className = mode === 1 
+                ? "px-6 py-2.5 rounded-full border border-gold bg-gold/10 text-gold font-medium text-sm transition-all shadow-gold-glow"
+                : "px-6 py-2.5 rounded-full border border-white/10 bg-space text-slate-300 hover:border-gold/50 font-medium text-sm transition-all";
+            resetTarotDeck();
+        }
+
+        function renderTarotSlots() {
+            const grid = document.getElementById('tarotCardsGrid');
+            grid.innerHTML = '';
+            
+            const positions = currentTarotMode === 3 
+                ? ["Минуле (Причина)", "Теперішнє (Стан)", "Майбутнє (Результат)"] 
+                : ["Карта Дня"];
+
+            grid.className = currentTarotMode === 3 
+                ? "grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-12" 
+                : "grid grid-cols-1 max-w-md mx-auto mb-12";
+
+            positions.forEach((label, idx) => {
+                const cardHTML = `
+                    <div class="flex flex-col items-center">
+                        <span class="text-xs uppercase tracking-widest text-gold/80 font-semibold mb-3">${label}</span>
+                        <div id="tarotSlot-${idx}" onclick="flipTarotCard(${idx})" class="tarot-card-container w-64 h-96 cursor-pointer group">
+                            <div class="tarot-card-inner rounded-2xl border border-gold/30 shadow-2xl">
+                                <div class="tarot-card-front glass-panel rounded-2xl p-4 flex flex-col items-center justify-between border-2 border-gold/40 group-hover:border-gold transition-colors">
+                                    <div class="w-full h-full border border-dashed border-gold/30 rounded-xl flex flex-col items-center justify-center p-4 text-center bg-space/80">
+                                        <div class="w-16 h-16 rounded-full border border-gold/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                            <i data-lucide="sparkles" class="w-8 h-8 text-gold animate-pulse"></i>
+                                        </div>
+                                        <span class="font-cinzel text-sm text-gold">Натисніть, щоб відкрити карту</span>
+                                    </div>
+                                </div>
+                                <div id="tarotFront-${idx}" class="tarot-card-back glass-panel rounded-2xl p-5 flex flex-col justify-between border-2 border-gold bg-indigoDark">
+                                </div>
+                            </div>
+                        </div>
+                        <div id="tarotInfo-${idx}" class="mt-4 text-center min-h-[80px] max-w-xs opacity-0 transition-opacity duration-500">
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHTML;
+            });
+            lucide.createIcons();
+        }
+
+        function flipTarotCard(index) {
+            const container = document.getElementById(`tarotSlot-${index}`);
+            if (container.classList.contains('flipped')) return;
+
+            const availableCards = TAROT_DECK.filter(card => !drawnTarotCards.includes(card.id));
+            const randomCard = availableCards[Math.floor(Math.random() * availableCards.length)];
+            drawnTarotCards.push(randomCard.id);
+
+            const frontEl = document.getElementById(`tarotFront-${index}`);
+            frontEl.innerHTML = `
+                <div class="flex justify-between items-center border-b border-gold/30 pb-2">
+                    <span class="text-xs text-gold uppercase tracking-wider font-semibold">Таро Аркан</span>
+                    <i data-lucide="${randomCard.icon}" class="w-5 h-5 text-gold"></i>
+                </div>
+                <div class="my-auto text-center py-4">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-gold/10 border border-gold/40 flex items-center justify-center mb-3 text-gold">
+                        <i data-lucide="${randomCard.icon}" class="w-8 h-8"></i>
+                    </div>
+                    <h4 class="font-cinzel text-lg font-bold text-slate-100 mb-1">${randomCard.name}</h4>
+                    <p class="text-xs text-purple-300 italic mb-2">${randomCard.keywords}</p>
+                </div>
+                <div class="border-t border-gold/30 pt-2 text-right">
+                    <span class="text-[10px] text-slate-400 uppercase tracking-widest">AETHERIA</span>
+                </div>
+            `;
+
+            const infoEl = document.getElementById(`tarotInfo-${index}`);
+            infoEl.innerHTML = `
+                <p class="text-xs text-slate-300 leading-relaxed font-serif bg-space/80 p-3 rounded-xl border border-white/10">${randomCard.text}</p>
+            `;
+
+            container.classList.add('flipped');
+            setTimeout(() => { infoEl.classList.remove('opacity-0'); }, 400);
+            lucide.createIcons();
+        }
+
+        function resetTarotDeck() {
+            drawnTarotCards = [];
+            renderTarotSlots();
+        }
+
+        /* ==================== NATAL CHART ==================== */
+        function drawNatalWheel() {
+            const canvas = document.getElementById('natalCanvas');
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = 130;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius - 30, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            const symbols = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * 30) * Math.PI / 180;
+                ctx.beginPath();
+                ctx.moveTo(cx + (radius - 30) * Math.cos(angle), cy + (radius - 30) * Math.sin(angle));
+                ctx.lineTo(cx + radius * Math.cos(angle), cy + radius * Math.sin(angle));
+                ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
+                ctx.stroke();
+
+                const textAngle = (i * 30 + 15) * Math.PI / 180;
+                const tx = cx + (radius - 15) * Math.cos(textAngle);
+                const ty = cy + (radius - 15) * Math.sin(textAngle);
+                ctx.fillStyle = '#D4AF37';
+                ctx.font = '14px serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(symbols[i], tx, ty);
+            }
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 35, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(42, 27, 78, 0.8)';
+            ctx.fill();
+            ctx.strokeStyle = '#D4AF37';
+            ctx.stroke();
+
+            ctx.fillStyle = '#E0E7FF';
+            ctx.font = '10px sans-serif';
+            ctx.fillText('AETHERIA', cx, cy);
+        }
+
+        function calculateNatalChart(e) {
+            e.preventDefault();
+            const name = document.getElementById('natalName').value;
+            const resultsContainer = document.getElementById('natalResults');
+
+            document.getElementById('natalChartTitle').innerText = `Космічна Карта: ${name}`;
+
+            resultsContainer.innerHTML = `
+                <div class="glass-card p-4 rounded-2xl border-l-4 border-gold">
+                    <h5 class="font-bold text-gold text-sm flex items-center gap-2">
+                        <i data-lucide="sun" class="w-4 h-4"></i> Сонце у Скорпіоні (10 Будинок)
+                    </h5>
+                    <p class="text-xs text-slate-300 mt-1">Визначає вашу глибоку харизму, волю до влади, психологічний магнетизм та здатність долати будь-які кризи.</p>
+                </div>
+                <div class="glass-card p-4 rounded-2xl border-l-4 border-purple-400">
+                    <h5 class="font-bold text-purple-300 text-sm flex items-center gap-2">
+                        <i data-lucide="moon" class="w-4 h-4"></i> Місяць у Рибах (2 Будинок)
+                    </h5>
+                    <p class="text-xs text-slate-300 mt-1">Відображає тонку емоційність, багату інтуїцію, прагнення душевного затишку та творчий погляд на ресурси.</p>
+                </div>
+                <div class="glass-card p-4 rounded-2xl border-l-4 border-blue-400">
+                    <h5 class="font-bold text-blue-300 text-sm flex items-center gap-2">
+                        <i data-lucide="compass" class="w-4 h-4"></i> Асцендент у Леві
+                    </h5>
+                    <p class="text-xs text-slate-300 mt-1">Зовнішнє враження: величність, теплота, гідність та вміння привертати до себе загальну увагу.</p>
+                </div>
+            `;
+
+            resultsContainer.classList.remove('hidden');
+            lucide.createIcons();
+            drawNatalWheel();
+        }
+
+        /* ==================== LUNAR ==================== */
+        function updateLunarUI() {
+            const data = LUNAR_PRESETS[currentLunarIndex];
+            document.getElementById('lunarPhaseName').innerText = data.phase;
+            document.getElementById('lunarDayNum').innerText = `${data.dayNum}-й Місячний День`;
+            document.getElementById('lunarZodiacSign').innerText = `Значення ${data.zodiac}`;
+            document.getElementById('lunarGoodFor').innerText = data.good;
+            document.getElementById('lunarBadFor').innerText = data.bad;
+            document.getElementById('lunarBeautyAdvice').innerText = data.beauty;
+            document.getElementById('moonShadow').style.width = data.shadowPct;
+        }
+
+        function changeLunarDate(offset) {
+            currentLunarIndex = (currentLunarIndex + offset + LUNAR_PRESETS.length) % LUNAR_PRESETS.length;
+            const dates = ["Вчора", "Сьогодні", "Завтра", "Через 2 дні"];
+            document.getElementById('lunarCurrentDateText').innerText = dates[currentLunarIndex] || "Сьогодні";
+            updateLunarUI();
+        }
+
+        /* ==================== HOROSCOPE ==================== */
+        function renderZodiacButtons() {
+            const container = document.getElementById('zodiacGrid');
+            container.innerHTML = ZODIAC_SIGNS.map(sign => `
+                <button onclick="selectZodiac('${sign.id}')" id="zodiacBtn-${sign.id}" class="glass-card p-3 rounded-2xl flex flex-col items-center hover:border-gold/60 transition-all group">
+                    <span class="text-2xl mb-1 group-hover:scale-110 transition-transform">${sign.symbol}</span>
+                    <span class="text-xs font-semibold text-slate-200">${sign.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectZodiac(id) {
+            const sign = ZODIAC_SIGNS.find(s => s.id === id);
+            if (!sign) return;
+
+            ZODIAC_SIGNS.forEach(s => {
+                const btn = document.getElementById(`zodiacBtn-${s.id}`);
+                if (btn) btn.className = s.id === id 
+                    ? "glass-card p-3 rounded-2xl flex flex-col items-center border-2 border-gold bg-gold/10 shadow-gold-glow"
+                    : "glass-card p-3 rounded-2xl flex flex-col items-center border border-white/5 hover:border-gold/60";
+            });
+
+            document.getElementById('horoscopeSymbol').innerText = sign.symbol;
+            document.getElementById('horoscopeName').innerText = sign.name;
+            document.getElementById('horoscopeDates').innerText = sign.dates;
+            document.getElementById('horoscopeText').innerText = sign.text;
+            document.getElementById('horoscopeLuckyNumber').innerText = sign.lucky;
+            document.getElementById('horoscopeMatch').innerText = sign.match;
+            document.getElementById('horoscopeColor').innerText = sign.color;
+        }
+
+        function spinOracleWheel() {
+            const wheel = document.getElementById('oracleWheel');
+            const resultText = document.getElementById('oracleResult');
+            const btn = document.getElementById('spinWheelBtn');
+
+            btn.disabled = true;
+            resultText.innerText = "Колесо Судьби обертається...";
+
+            const randomDeg = Math.floor(3600 + Math.random() * 360);
+            wheel.style.transform = `rotate(${randomDeg}deg)`;
+
+            const answers = [
+                "✨ Всесвіт каже: ТАК!",
+                "🌙 Час ще не настав, зачекайте.",
+                "🔮 Все вказує на благополучний результат.",
+                "⚡ Довіртеся інтуїції, відповідь всередині вас.",
+                "✨ Безсумнівно ТАК!",
+                "🌌 Уникайте ризиків у цьому питанні."
+            ];
+
+            setTimeout(() => {
+                const finalAnswer = answers[Math.floor(Math.random() * answers.length)];
+                resultText.innerText = finalAnswer;
+                btn.disabled = false;
+            }, 4000);
+        }
+
+        /* ==================== JOURNAL / NOTES ==================== */
+        function saveNote(e) {
+            e.preventDefault();
+            const title = document.getElementById('noteTitle').value;
+            const category = document.getElementById('noteCategory').value;
+            const content = document.getElementById('noteContent').value;
+
+            const newNote = {
+                id: Date.now(),
+                title,
+                category,
+                content,
+                date: new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+            };
+
+            userNotes.unshift(newNote);
+            localStorage.setItem('aetheria_notes', JSON.stringify(userNotes));
+
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+
+            renderNotes();
+        }
+
+        function deleteNote(id) {
+            userNotes = userNotes.filter(n => n.id !== id);
+            localStorage.setItem('aetheria_notes', JSON.stringify(userNotes));
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notesContainer');
+            document.getElementById('notesCount').innerText = `${userNotes.length} записів`;
+
+            if (userNotes.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-card p-8 rounded-2xl text-center text-slate-400">
+                        <i data-lucide="book-open" class="w-10 h-10 mx-auto mb-2 text-emerald-400/50"></i>
+                        <p class="text-sm">Ваш щоденник поки порожній. Додайте свій перший розклад чи сон!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = userNotes.map(note => `
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-emerald-400 relative group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 text-[10px] border border-emerald-500/20 font-semibold">${note.category}</span>
+                        <span class="text-[10px] text-slate-400">${note.date}</span>
+                    </div>
+                    <h4 class="font-bold text-slate-100 text-sm mb-1">${note.title}</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed font-serif whitespace-pre-line">${note.content}</p>
+                    <button onclick="deleteNote(${note.id})" class="absolute top-4 right-4 text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        /* ==================== AI ASSISTANT MODAL ==================== */
+        function openAiChatModal() {
+            document.getElementById('aiChatModal').classList.remove('hidden');
+        }
+
+        function closeAiChatModal() {
+            document.getElementById('aiChatModal').classList.add('hidden');
+        }
+
+        function sendQuickPrompt(promptText) {
+            document.getElementById('aiUserInput').value = promptText;
+            sendAiMessage(new Event('submit'));
+        }
+
+        function sendAiMessage(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('aiUserInput');
+            const userMsg = inputEl.value.trim();
+            if (!userMsg) return;
+
+            const container = document.getElementById('aiMessagesContainer');
+
+            // User message bubble
+            container.innerHTML += `
+                <div class="flex gap-3 justify-end">
+                    <div class="bg-purple-600/40 border border-purple-400/40 p-3.5 rounded-2xl max-w-[80%] text-sm text-slate-100">
+                        ${userMsg}
+                    </div>
+                </div>
+            `;
+
+            inputEl.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Generate mystical response
+            setTimeout(() => {
+                let aiReply = "Зірки підказують, що цей період вимагає емоційної ясності. Всесвіт готує для вас сприятливі зміни.";
+                
+                if (userMsg.toLowerCase().includes('сон')) {
+                    aiReply = "🌙 Сни — це мова нашої підсвідомості. Вода або символи уві сні вказують на очищення та потребу у вивільненні прихованих почуттів.";
+                } else if (userMsg.toLowerCase().includes('сумісність')) {
+                    aiReply = "💘 Вогняні та Земні знаки створюють міцний союз, де пристрасть доповнюється стабільністю. Головне — повага до особистих кордонів.";
+                } else if (userMsg.toLowerCase().includes('зірки') || userMsg.toLowerCase().includes('сьогодні')) {
+                    aiReply = "✨ Сьогоднішня місячна фаза сприяє рішучим крокам. Довіртеся внутрішньому чуттю при прийнятті рішень.";
+                }
+
+                container.innerHTML += `
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-400/50 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-purple-300"></i>
+                        </div>
+                        <div class="glass-card p-4 rounded-2xl max-w-[80%] text-sm text-slate-200 border-purple-500/20">
+                            ${aiReply}
+                        </div>
+                    </div>
+                `;
+                container.scrollTop = container.scrollHeight;
+                lucide.createIcons();
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
